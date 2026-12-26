@@ -13,7 +13,7 @@ const LAT = 47.1375, LON = -2.1876;   // La Plaine-sur-Mer
 const RADIUS = "15km";
 const DAYS_AHEAD = 14;
 const CACHE_SECONDS = 6 * 3600;
-const CACHE_VERSION = 3;          // à augmenter quand le format change : ignore l'ancien cache
+const CACHE_VERSION = 4;          // à augmenter quand le format change : ignore l'ancien cache
 const API = "https://api.datatourisme.fr/v1/entertainmentAndEvent";
 /* Champs demandés : sans « fields », l'API ne renvoie pas les dates (takesPlaceAt). */
 const FIELDS = "uuid,label,type,takesPlaceAt,isLocatedAt,hasDescription,hasContact,hasMainRepresentation";
@@ -103,7 +103,7 @@ function normalize(o) {
   const loc2 = first(res.locator);
   return {
     title,
-    start: d.start, end: d.end, time: d.time,
+    start: d.start, end: d.end, time: d.time, endTime: d.endTime,
     city,
     place: text(loc.label) || text(addr.streetAddress) || "",
     url: first(contact.homepage) || "",
@@ -123,9 +123,9 @@ function dates(o) {
     const e = (p.endDate || p.endDateTime || s).slice(0, 10);
     if (!s) continue;
     // on garde la prochaine période encore en cours ou à venir
-    if (e >= today && (!best || s < best.start)) best = { start: s, end: e, time: (p.startTime || "").slice(0, 5) };
+    if (e >= today && (!best || s < best.start)) best = { start: s, end: e, time: (p.startTime || "").slice(0, 5), endTime: (p.endTime || "").slice(0, 5) };
   }
-  return best || { start: null, end: null, time: "" };
+  return best || { start: null, end: null, time: "", endTime: "" };
 }
 
 function text(v) {
